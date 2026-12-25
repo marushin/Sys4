@@ -121,6 +121,13 @@ body {
   border-radius: 4px;
 }
 
+/* Icons never intercept clicks/drags; the surrounding control handles them. */
+.icon {
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
 .app {
   display: flex;
   flex-direction: column;
@@ -179,7 +186,6 @@ body {
 }
 
 .resource-section-title .chevron {
-  font-size: 0.6rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -314,6 +320,27 @@ body {
   opacity: 0.6;
   padding: 4px 0;
   font-size: 0.75rem;
+}
+
+/* First-load placeholder: nbsp keeps the text line height, the bar is painted behind it. */
+.skeleton-line {
+  display: inline-block;
+  position: relative;
+  max-width: 100%;
+}
+
+.skeleton-line::before {
+  content: "";
+  position: absolute;
+  inset: 25% 0;
+  border-radius: 4px;
+  background: var(--color-track);
+  animation: skeletonPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skeletonPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
 }
 
 .stale-banner {
@@ -525,8 +552,7 @@ body {
   border: none;
   color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
-  transition: background-color 0.2s ease, filter 0.2s ease;
-  font-size: 13px;
+  transition: background-color 0.2s ease;
   flex-shrink: 0;
   padding: 0;
   margin: 0;
@@ -543,17 +569,23 @@ body {
   outline-offset: -3px;
 }
 
-.titlebar-btn.pin-btn {
-  filter: grayscale(1) opacity(0.4);
+.titlebar-btn.active {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: white;
 }
 
-.titlebar-btn.pin-btn:hover {
-  filter: grayscale(1) opacity(0.75);
+/* Pin: outlined and dimmed when off, solid when on. */
+.titlebar-btn.pin-btn .icon {
+  opacity: 0.55;
 }
 
-.titlebar-btn.pin-btn.active,
-.titlebar-btn.pin-btn.active:hover {
-  filter: none;
+.titlebar-btn.pin-btn:hover .icon {
+  opacity: 0.85;
+}
+
+.titlebar-btn.pin-btn.active .icon {
+  opacity: 1;
+  fill: currentColor;
 }
 
 .titlebar-btn.close:hover {
@@ -609,12 +641,13 @@ body {
 }
 
 .update-close {
+  display: inline-flex;
+  align-items: center;
   background: transparent;
   border: none;
   color: var(--color-on-surface-variant);
   cursor: pointer;
-  font-size: 0.8rem;
-  padding: 2px 4px;
+  padding: 4px;
 }
 
 .update-close:hover {
@@ -628,6 +661,10 @@ body {
 
 /* ── Reduced motion ────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  .skeleton-line::before {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

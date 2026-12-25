@@ -11,6 +11,7 @@ import {
 } from '../utils/format';
 import { useGpuCache, useLastDefined } from '../hooks/useGpuCache';
 import { useFitWindowToContent } from '../hooks/useWindowBehavior';
+import { IconChevron, IconClean } from './Icons';
 
 const WINDOW_WIDTH = 260;
 // Title bar (36) + main padding (2 × 10) + subpixel safety buffer (2)
@@ -46,7 +47,7 @@ function Section({ id, title, expanded, onToggle, summary, actions, children }) 
                 </div>
                 <div className="section-title-right">
                     {!expanded && summary}
-                    <span className="chevron" aria-hidden="true">▼</span>
+                    <span className="chevron" aria-hidden="true"><IconChevron size={12} strokeWidth={3} /></span>
                 </div>
             </div>
             {expanded && (
@@ -93,6 +94,24 @@ function SubItem({ label, value, level = '' }) {
             <span className={`resource-value ${level}`}>{value}</span>
         </div>
     );
+}
+
+/** First-load placeholder: real labels with blank values, so the card keeps its loaded height. */
+function LoadingDetails({ deviceName = false, rows, items }) {
+    return (
+        <div role="group" aria-busy="true" aria-label="불러오는 중">
+            {deviceName && <div className="resource-device-name"><SkeletonLine width="75%" /></div>}
+            {rows.map((label) => <Row key={label} label={label} value={<SkeletonLine width="36px" />} />)}
+            <div className="resource-progress" />
+            <div className="resource-row sub-grid">
+                {items.map((label) => <SubItem key={label} label={label} value={<SkeletonLine width="40px" />} />)}
+            </div>
+        </div>
+    );
+}
+
+function SkeletonLine({ width }) {
+    return <span className="skeleton-line" style={{ width }}>{'\u00A0'}</span>;
 }
 
 function Summary({ value, prefix = '' }) {
@@ -164,7 +183,7 @@ function ResourcePanel({ systemResources: r, stale, expanded, onToggleExpanded }
 
             {/* CPU */}
             <Section {...sectionProps('cpu')} title="CPU" summary={r && <Summary value={r.cpu_usage_percent} />}>
-                {r && (
+                {r ? (
                     <>
                         {r.cpu_name && <div className="resource-device-name" title={r.cpu_name}>{r.cpu_name}</div>}
                         <Row label="사용률" value={pct(r.cpu_usage_percent)} level={usageLevel(r.cpu_usage_percent)} />
@@ -174,6 +193,8 @@ function ResourcePanel({ systemResources: r, stale, expanded, onToggleExpanded }
                             <SubItem label="가동" value={formatUptime(r.uptime_secs)} />
                         </div>
                     </>
+                ) : (
+                    <LoadingDetails deviceName rows={['사용률']} items={['코어', '가동']} />
                 )}
             </Section>
 
@@ -193,13 +214,13 @@ function ResourcePanel({ systemResources: r, stale, expanded, onToggleExpanded }
                             title="RAM 캐시 정리"
                             aria-label="RAM 캐시 정리"
                         >
-                            {isCleaning ? '···' : '🧹'}
+                            {isCleaning ? '···' : <IconClean size={11} />}
                         </button>
                         {cleanResult && <span className="clean-result-toast" role="status">{cleanResult}</span>}
                     </>
                 }
             >
-                {r && (
+                {r ? (
                     <>
                         <Row label="사용률" value={pct(r.ram_usage_percent)} level={usageLevel(r.ram_usage_percent)} />
                         <Meter value={r.ram_usage_percent} kind="ram" label="RAM 사용률" />
@@ -214,6 +235,8 @@ function ResourcePanel({ systemResources: r, stale, expanded, onToggleExpanded }
                             )}
                         </div>
                     </>
+                ) : (
+                    <LoadingDetails rows={['사용률']} items={['사용', '전체', '가상 사용', '가상 전체']} />
                 )}
             </Section>
 
@@ -226,7 +249,7 @@ function ResourcePanel({ systemResources: r, stale, expanded, onToggleExpanded }
                         ? <Summary value={gpu.utilization_percent} />
                         : <Summary value={gpu.memory_usage_percent} prefix="VRAM " />)}
                 >
-                    {gpu && (
+                    {gpu ? (
                         <>
                             <div className="resource-device-name" title={gpu.name}>{gpu.name}</div>
                             <Row label="사용률" value={pct(gpu.utilization_percent)} level={usageLevel(gpu.utilization_percent)} />
@@ -241,6 +264,8 @@ function ResourcePanel({ systemResources: r, stale, expanded, onToggleExpanded }
                                 {gpu.power_w != null && <SubItem label="전력" value={`${gpu.power_w} W`} />}
                             </div>
                         </>
+                    ) : (
+                        <LoadingDetails deviceName rows={['사용률', 'VRAM']} items={['사용', '전체']} />
                     )}
                 </Section>
             )}

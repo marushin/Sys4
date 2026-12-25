@@ -65,6 +65,12 @@ body {
     position: relative;
 }
 
+/* Icons never intercept clicks/drags; the surrounding element handles them. */
+.icon {
+    display: block;
+    pointer-events: none;
+}
+
 .widget-container {
     display: flex;
     flex-direction: column;
@@ -132,7 +138,6 @@ body {
     background: none;
     border: none;
     color: var(--w-faint);
-    font-size: 9px;
     cursor: pointer;
     padding: 2px;
     line-height: 1;
@@ -151,9 +156,6 @@ body {
     padding: 0 10px;
     cursor: move;
     color: var(--w-faint);
-    font-size: 8px;
-    letter-spacing: -2px;
-    line-height: 10px;
 }
 
 .widget-drag-handle:hover {

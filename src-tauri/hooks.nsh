@@ -5,7 +5,7 @@
 !macro NSIS_HOOK_POSTINSTALL
     ; Ask user if they want to add to startup
     MessageBox MB_YESNO "$(STARTUP_PROMPT)" IDNO skip_startup
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "sys4" "$INSTDIR\sys4.exe --autostart"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "sys4" '"$INSTDIR\sys4.exe" --autostart'
     skip_startup:
 !macroend
 

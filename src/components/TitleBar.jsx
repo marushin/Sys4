@@ -3,10 +3,12 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { invoke } from '@tauri-apps/api/core';
 import { getConfigValue, setConfigValue, loadAppConfig } from '../utils/config';
 import { KEY_THEME, applyTheme, isDarkActive } from '../utils/theme';
+import { useShortcuts } from '../hooks/useShortcuts';
+import { IconClose, IconMinimize, IconPin, IconSettings, IconWidget } from './Icons';
 
 const KEY_ALWAYS_ON_TOP = 'sys4_always_on_top';
 
-function TitleBar() {
+function TitleBar({ onToggleSettings, settingsOpen = false }) {
     const appWindow = getCurrentWindow();
     const [isAlwaysOnTop, setIsAlwaysOnTop] = useState(() => getConfigValue(KEY_ALWAYS_ON_TOP) === 'true');
 
@@ -45,6 +47,8 @@ function TitleBar() {
         invoke('toggle_widget').catch((e) => console.error('Toggle widget failed:', e));
     };
 
+    useShortcuts({ theme: toggleTheme, pin: toggleAlwaysOnTop, widget: toggleWidget });
+
     return (
         <div className="titlebar">
             <div className="titlebar-label" data-tauri-drag-region>
@@ -53,7 +57,7 @@ function TitleBar() {
                     type="button"
                     className="titlebar-brand"
                     onClick={toggleTheme}
-                    title="다크/라이트 테마 전환"
+                    title="다크/라이트 테마 전환 (Ctrl+D)"
                     aria-label="다크/라이트 테마 전환"
                 >
                     Sys4
@@ -63,18 +67,28 @@ function TitleBar() {
             <div className="titlebar-spacer" data-tauri-drag-region />
 
             <div className="titlebar-actions">
-                <button type="button" className="titlebar-btn" onClick={toggleWidget} title="미니 위젯으로 전환" aria-label="미니 위젯으로 전환">
-                    🖥️
+                <button
+                    type="button"
+                    className={`titlebar-btn ${settingsOpen ? 'active' : ''}`}
+                    onClick={onToggleSettings}
+                    title="설정 및 도움말 (F1)"
+                    aria-label="설정 및 도움말"
+                    aria-pressed={settingsOpen}
+                >
+                    <IconSettings />
+                </button>
+                <button type="button" className="titlebar-btn" onClick={toggleWidget} title="미니 위젯으로 전환 (Ctrl+M)" aria-label="미니 위젯으로 전환">
+                    <IconWidget />
                 </button>
                 <button
                     type="button"
                     className={`titlebar-btn pin-btn ${isAlwaysOnTop ? 'active' : ''}`}
                     onClick={toggleAlwaysOnTop}
-                    title={isAlwaysOnTop ? '항상 위 해제' : '항상 위 설정'}
+                    title={isAlwaysOnTop ? '항상 위 해제 (Ctrl+P)' : '항상 위 설정 (Ctrl+P)'}
                     aria-label="항상 위"
                     aria-pressed={isAlwaysOnTop}
                 >
-                    📌
+                    <IconPin />
                 </button>
                 <button
                     type="button"
@@ -83,7 +97,7 @@ function TitleBar() {
                     title="최소화"
                     aria-label="최소화"
                 >
-                    ─
+                    <IconMinimize />
                 </button>
                 <button
                     type="button"
@@ -92,7 +106,7 @@ function TitleBar() {
                     title="종료"
                     aria-label="종료"
                 >
-                    ✕
+                    <IconClose />
                 </button>
             </div>
         </div>

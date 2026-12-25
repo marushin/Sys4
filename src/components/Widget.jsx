@@ -5,6 +5,7 @@ import { useGpuCache } from '../hooks/useGpuCache';
 import { useFitWindowToContent, useSavePositionOnMove } from '../hooks/useWindowBehavior';
 import { clampPercent, usageLevel } from '../utils/format';
 import { applyStoredTheme } from '../utils/theme';
+import { IconClose, IconGrip } from './Icons';
 
 const WIDGET_WIDTH = 180;
 const POLL_OPTIONS = { cpu: true, ram: true, gpu: true, network: false, disk: false };
@@ -46,10 +47,10 @@ function Widget() {
         <div className="widget-wrapper" ref={wrapperRef}>
             <div className="widget-container" onClick={showMain} title="클릭하여 메인 창 열기">
                 <div className="widget-drag-handle" data-tauri-drag-region onClick={(e) => e.stopPropagation()}>
-                    <span data-tauri-drag-region>⋮⋮</span>
+                    <IconGrip size={12} />
                 </div>
                 <button type="button" className="widget-close" onClick={showMain} title="위젯 닫기" aria-label="위젯 닫기">
-                    ✕
+                    <IconClose size={9} strokeWidth={3} />
                 </button>
 
                 {r ? (

@@ -3,6 +3,7 @@ import { getVersion } from '@tauri-apps/api/app';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { compareVersions } from '../utils/format';
 import { getConfigValue, setConfigValue, loadAppConfig } from '../utils/config';
+import { IconClose } from './Icons';
 
 const RELEASES_API = 'https://api.github.com/repos/marushin/Sys4/releases/latest';
 const KEY_DISMISSED = 'sys4_dismissed_update';
@@ -54,7 +55,7 @@ function CheckUpdate() {
                     받기
                 </button>
                 <button type="button" onClick={dismiss} className="update-close" title="이 버전 알림 숨기기" aria-label="이 버전 알림 숨기기">
-                    ✕
+                    <IconClose size={12} />
                 </button>
             </div>
         </div>

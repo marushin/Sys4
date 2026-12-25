@@ -1,6 +1,6 @@
 [package]
 name = "sys4"
-version = "0.9.4"
+version = "0.9.5"
 description = "Lightweight Windows system resource monitor"
 authors = ["ccoon"]
 license = ""
@@ -30,6 +30,7 @@ windows = { version = "0.58", features = [
     "Win32_Graphics_Dxgi",
     "Win32_System_Performance",
     "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
     "Win32_System_Threading",
 ] }
 

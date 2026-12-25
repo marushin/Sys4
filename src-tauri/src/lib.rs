@@ -1,3 +1,4 @@
+pub mod autostart;
 pub mod config;
 pub mod gpu;
 pub mod system_info;
@@ -50,6 +51,17 @@ async fn get_system_resources(
 #[tauri::command]
 async fn clear_ram_cache(app: AppHandle) -> Result<String, String> {
     blocking(app, |app| app.state::<SystemState>().clear_ram_cache()).await
+}
+
+#[tauri::command]
+async fn get_autostart(app: AppHandle) -> Result<bool, String> {
+    blocking(app, |_| autostart::is_enabled()).await?
+}
+
+/// Returns the state actually in effect after the change.
+#[tauri::command]
+async fn set_autostart(app: AppHandle, enabled: bool) -> Result<bool, String> {
+    blocking(app, move |_| autostart::set_enabled(enabled)).await?
 }
 
 /// Async on purpose: creating a window from a sync command can deadlock on Windows.
@@ -138,6 +150,8 @@ pub fn run() {
             update_app_config,
             get_system_resources,
             clear_ram_cache,
+            get_autostart,
+            set_autostart,
             toggle_widget,
             show_main_window
         ])

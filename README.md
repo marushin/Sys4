@@ -20,12 +20,24 @@
 
 1. **Sections**: click (or focus + Enter/Space) a card header to expand/collapse it. Collapsed cards still show a live summary. (카드 헤더 클릭/Enter로 접기·펼치기)
 2. **Theme**: click the **Sys4** title to switch dark/light. (Sys4 제목 클릭으로 테마 전환)
-3. **Widget**: 🖥️ in the title bar, or the tray menu. Click the widget to return to the main window. (🖥️ 버튼 또는 트레이 메뉴, 위젯 클릭 시 메인 창 복귀)
-4. **Pin**: 📌 keeps the main window on top. (📌 항상 위)
+3. **Widget**: the monitor button in the title bar, or the tray menu. Click the widget to return to the main window. (모니터 버튼 또는 트레이 메뉴, 위젯 클릭 시 메인 창 복귀)
+4. **Pin**: the pin button keeps the main window on top. (핀 버튼으로 항상 위)
+5. **Settings / help**: the gear button or `F1` — run at startup, shortcut list, version. (톱니바퀴 버튼 또는 `F1`: 자동 실행, 단축키, 버전 정보)
+
+### Shortcuts / 단축키
+
+| Key | Action |
+|---|---|
+| `Ctrl+D` | Dark / light theme (테마 전환) |
+| `Ctrl+P` | Always on top (항상 위) |
+| `Ctrl+M` | Mini widget (미니 위젯) |
+| `Ctrl+E` | Collapse / expand all (전체 접기·펼치기) |
+| `Ctrl+1` – `Ctrl+5` | Toggle CPU / RAM / GPU / Network / Disk card (카드별 접기·펼치기) |
+| `F1` / `Esc` | Open / close settings (설정 열기·닫기) |
 
 ## Development / 개발
 
-Requirements: Node.js 20+, Rust (stable), Windows 10 1709+ with WebView2.
+Requirements: Node.js 20+, Rust (stable, MSVC toolchain + Visual Studio C++ Build Tools), Windows 10 1709+ with WebView2.
 
 ```bash
 npm install
@@ -42,6 +54,7 @@ Project layout:
 | `src-tauri/src/system_info.rs` | CPU / RAM / network / disk sampling, RAM cleanup |
 | `src-tauri/src/gpu.rs` | NVML + DXGI/PDH GPU telemetry |
 | `src-tauri/src/window.rs` | Window placement (multi-monitor safe) and main/widget switching |
+| `src-tauri/src/autostart.rs` | Run-at-startup registry entry |
 | `src-tauri/src/config.rs` | Persistent settings (`%APPDATA%/com.ccoon.sysinfo/config.json`) |
 | `CHANGELOG.md` | Release notes |
 | `docs/reviews/` | Code review reports |
