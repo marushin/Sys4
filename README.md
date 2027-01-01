@@ -10,7 +10,7 @@
 - **RAM**: used / total / virtual memory, one-click working-set cleanup with freed-memory report. (사용량·가상 메모리, 원클릭 정리 + 확보 용량 표시)
 - **GPU**: NVIDIA via NVML (usage, VRAM, temperature, power); **AMD / Intel via DXGI + Windows GPU performance counters** (live usage & VRAM, same source as Task Manager). (NVIDIA는 NVML, AMD/Intel은 작업 관리자와 같은 성능 카운터로 실시간 사용률·VRAM)
 - **Network**: live download / upload speed and session totals. (실시간 다운/업 속도, 누적량)
-- **Disk**: usage per volume. (드라이브별 사용량)
+- **Disk**: usage per volume, temperature of NVMe drives (no administrator rights needed). (드라이브별 사용량, NVMe 드라이브 온도 — 관리자 권한 불필요)
 - **Mini widget**: tiny always-on-top CPU / RAM / VRAM widget. (항상 위 미니 위젯)
 - **System tray**: reset position, open main window, toggle widget, quit. (트레이 메뉴)
 - **Remembers** window / widget position, collapsed sections, theme and pin state; windows are always kept on-screen after monitor or resolution changes. (위치·접힘·테마 기억, 모니터 변경 시 화면 안으로 자동 복귀)
@@ -53,6 +53,7 @@ Project layout:
 | `src/` | React UI (`components/`, `hooks/`, `utils/`) |
 | `src-tauri/src/system_info.rs` | CPU / RAM / network / disk sampling, RAM cleanup |
 | `src-tauri/src/gpu.rs` | NVML + DXGI/PDH GPU telemetry |
+| `src-tauri/src/nvme.rs` | NVMe drive temperature |
 | `src-tauri/src/window.rs` | Window placement (multi-monitor safe) and main/widget switching |
 | `src-tauri/src/autostart.rs` | Run-at-startup registry entry |
 | `src-tauri/src/config.rs` | Persistent settings (`%APPDATA%/com.ccoon.sysinfo/config.json`) |

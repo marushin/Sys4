@@ -3755,7 +3755,7 @@ dependencies = [
 
 [[package]]
 name = "sys4"
-version = "0.9.5"
+version = "0.9.6"
 dependencies = [
  "log",
  "nvml-wrapper",

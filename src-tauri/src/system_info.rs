@@ -14,9 +14,10 @@ use windows::Win32::System::ProcessStatus::{EmptyWorkingSet, EnumProcesses};
 use windows::Win32::System::Threading::{OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_SET_QUOTA};
 
 use crate::gpu::{GpuInfo, GpuMonitor};
+use crate::nvme;
 
 const GIB: f64 = 1024.0 * 1024.0 * 1024.0;
-/// Disk free space is re-read at most this often.
+/// Disk free space and NVMe temperature are re-read at most this often.
 const DISK_REFRESH: Duration = Duration::from_secs(5);
 /// The drive list (new USB drives, unmounted volumes) is rebuilt at most this often.
 const DISK_LIST_REFRESH: Duration = Duration::from_secs(30);
@@ -50,6 +51,11 @@ pub struct DiskInfo {
     pub used_gb: f64,
     pub total_gb: f64,
     pub usage_percent: f64,
+    /// NVMe drives only.
+    pub temperature_c: Option<i32>,
+    /// Limits declared by the drive (`None`: not declared, the UI uses its defaults).
+    pub temperature_warning_c: Option<i32>,
+    pub temperature_critical_c: Option<i32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -293,12 +299,16 @@ fn build_disk_snapshot(disks: &Disks) -> Vec<DiskInfo> {
             }
             let used = (total - disk.available_space() as f64 / GIB).max(0.0);
             let mount = disk.mount_point().to_string_lossy().to_string();
+            let temperature = nvme::read_temperature(&mount);
             let label = disk.name().to_string_lossy().trim().to_string();
             Some(DiskInfo {
                 name: disk_display_name(&mount, &label),
                 used_gb: round1(used),
                 total_gb: round1(total),
                 usage_percent: round1(used / total * 100.0),
+                temperature_c: temperature.map(|t| t.celsius),
+                temperature_warning_c: temperature.and_then(|t| t.warning_c),
+                temperature_critical_c: temperature.and_then(|t| t.critical_c),
             })
         })
         .collect()

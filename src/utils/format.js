@@ -8,12 +8,31 @@ export function usageLevel(percent) {
     return '';
 }
 
-/** Same thresholds for temperatures in °C. */
-export function temperatureLevel(celsius) {
+/** Same thresholds for temperatures in °C, unless the device has its own limits. */
+export function temperatureLevel(celsius, warning = 75, danger = 90) {
     if (celsius == null) return '';
-    if (celsius >= 90) return 'danger';
-    if (celsius >= 75) return 'warning';
+    if (celsius >= danger) return 'danger';
+    if (celsius >= warning) return 'warning';
     return '';
+}
+
+/** Level for an NVMe drive: its own limits, or 70 / 80 °C when it declares none. */
+export function diskTemperatureLevel(disk) {
+    return temperatureLevel(disk.temperature_c, disk.temperature_warning_c ?? 70, disk.temperature_critical_c ?? 80);
+}
+
+const LEVEL_RANK = { '': 0, warning: 1, danger: 2 };
+
+/** The disk whose temperature matters most: worst level first, then hottest. Null if none report one. */
+export function hottestDisk(disks) {
+    const severity = (d) => LEVEL_RANK[diskTemperatureLevel(d)];
+    return (disks ?? [])
+        .filter((d) => d.temperature_c != null)
+        .reduce((best, d) => {
+            if (!best) return d;
+            const diff = severity(d) - severity(best) || d.temperature_c - best.temperature_c;
+            return diff > 0 ? d : best;
+        }, null);
 }
 
 /** Clamp to a 0–100 percentage usable as a bar width. */

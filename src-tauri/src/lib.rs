@@ -1,6 +1,7 @@
 pub mod autostart;
 pub mod config;
 pub mod gpu;
+pub mod nvme;
 pub mod system_info;
 pub mod window;
 

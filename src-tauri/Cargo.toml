@@ -1,6 +1,6 @@
 [package]
 name = "sys4"
-version = "0.9.5"
+version = "0.9.6"
 description = "Lightweight Windows system resource monitor"
 authors = ["ccoon"]
 license = ""
@@ -28,6 +28,8 @@ nvml-wrapper = "0.10"
 windows = { version = "0.58", features = [
     "Win32_Foundation",
     "Win32_Graphics_Dxgi",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
     "Win32_System_Performance",
     "Win32_System_ProcessStatus",
     "Win32_System_Registry",

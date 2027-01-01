@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {
     usageLevel,
     temperatureLevel,
+    diskTemperatureLevel,
+    hottestDisk,
     clampPercent,
     formatSpeed,
     formatSpeedCompact,
@@ -24,6 +26,32 @@ test('temperatureLevel thresholds', () => {
     assert.equal(temperatureLevel(60), '');
     assert.equal(temperatureLevel(80), 'warning');
     assert.equal(temperatureLevel(95), 'danger');
+});
+
+test('diskTemperatureLevel uses the drive limits, then defaults', () => {
+    const drive = (t, warning = null, critical = null) => ({
+        temperature_c: t, temperature_warning_c: warning, temperature_critical_c: critical,
+    });
+    assert.equal(diskTemperatureLevel(drive(null)), '');
+    assert.equal(diskTemperatureLevel(drive(69)), '');
+    assert.equal(diskTemperatureLevel(drive(70)), 'warning');
+    assert.equal(diskTemperatureLevel(drive(80)), 'danger');
+    assert.equal(diskTemperatureLevel(drive(80, 82, 85)), '');
+    assert.equal(diskTemperatureLevel(drive(82, 82, 85)), 'warning');
+    assert.equal(diskTemperatureLevel(drive(85, 82, 85)), 'danger');
+});
+
+test('hottestDisk ranks by level, then temperature', () => {
+    const sata = { name: 'C:' };
+    const cool = { name: 'D:', temperature_c: 40 };
+    const warm = { name: 'E:', temperature_c: 65 };
+    const tolerant = { name: 'F:', temperature_c: 75, temperature_warning_c: 82, temperature_critical_c: 85 };
+    const strict = { name: 'G:', temperature_c: 72, temperature_warning_c: 70, temperature_critical_c: 80 };
+    assert.equal(hottestDisk(null), null);
+    assert.equal(hottestDisk([sata]), null);
+    assert.equal(hottestDisk([sata, cool, warm]), warm);
+    assert.equal(hottestDisk([tolerant, strict]), strict);
+    assert.equal(hottestDisk([strict, tolerant]), strict);
 });
 
 test('clampPercent', () => {

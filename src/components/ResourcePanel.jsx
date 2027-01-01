@@ -3,6 +3,8 @@ import { invoke } from '@tauri-apps/api/core';
 import {
     usageLevel,
     temperatureLevel,
+    diskTemperatureLevel,
+    hottestDisk,
     clampPercent,
     formatSpeed,
     formatSpeedCompact,
@@ -161,6 +163,7 @@ function ResourcePanel({ systemResources: r, stale, expanded, onToggleExpanded }
         const shown = disks.length <= 2
             ? disks
             : [disks.find((d) => d.name.toUpperCase().startsWith('C:')) || disks[0]];
+        const hottest = hottestDisk(disks);
         return (
             <span className="section-summary-group">
                 {shown.map((d) => (
@@ -169,6 +172,12 @@ function ResourcePanel({ systemResources: r, stale, expanded, onToggleExpanded }
                     </span>
                 ))}
                 {disks.length > 2 && <span className="section-summary-sub">(+{disks.length - 1})</span>}
+                {hottest && (
+                    <span className={`section-summary ${diskTemperatureLevel(hottest)}`} title={`${hottest.name}: ${hottest.temperature_c}°C`}>
+                        {/* Next to two usages there is no room for the drive letter. */}
+                        {disks.length !== 2 && `${driveLetter(hottest.name)} `}{hottest.temperature_c}°C
+                    </span>
+                )}
             </span>
         );
     })();
@@ -299,6 +308,9 @@ function ResourcePanel({ systemResources: r, stale, expanded, onToggleExpanded }
                             <div className="resource-row sub-grid">
                                 <SubItem label="사용" value={gb(d.used_gb)} />
                                 <SubItem label="전체" value={gb(d.total_gb)} />
+                                {d.temperature_c != null && (
+                                    <SubItem label="온도" value={`${d.temperature_c}°C`} level={diskTemperatureLevel(d)} />
+                                )}
                             </div>
                         </div>
                     ))
